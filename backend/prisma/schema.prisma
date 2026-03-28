@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   @default("STUDENT")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  studentProfile Student?
+  facultyProfile Faculty?
+}
+
+
+
+model Student {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName    String
+  lastName     String
+  dateOfBirth  DateTime?
+  enrollmentNo String   @unique
+  department   String?
+  
+  attendance   Attendance[]
+  fees         Fee[]
+  courseId     Int?
+  course       Course?  @relation(fields: [courseId], references: [id])
+}
+
+model Faculty {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName  String
+  lastName   String
+  employeeId String   @unique
+  department String
+  
+  subjects   Subject[]
+}
+
+model Course {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  duration    Int       
+  
+  subjects    Subject[]
+  students    Student[]
+}
+
+model Subject {
+  id          Int      @id @default(autoincrement())
+  name        String
+  code        String   @unique
+  courseId    Int
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  facultyId   Int?
+  faculty     Faculty? @relation(fields: [facultyId], references: [id])
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  status    String
+  studentId Int
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([date, studentId])
+}
+
+
+
+model Fee {
+  id            Int       @id @default(autoincrement())
+  studentId     Int
+  student       Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amountTotal   Float
+  amountPaid    Float     @default(0)
+  dueDate       DateTime
+  status        String    @default("PENDING")
+  paymentDate   DateTime?
+}
+
+
